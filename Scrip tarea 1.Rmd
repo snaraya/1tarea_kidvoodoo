@@ -1,28 +1,66 @@
+---
+output: html_document
+editor_options: 
+  chunk_output_type: console
+---
 
 
+
+Carga de librerías
+
+```{r}
 library(spotifyr)
 library(tidyverse)
+```
 
-Sys.setenv(SPOTIFY_CLIENT_ID = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
-Sys.setenv(SPOTIFY_CLIENT_SECRET = 'xxxxxxxxxxxxxxxxxxxxxxxxxx')
+Spotify
+
+```{r}
+Sys.setenv(SPOTIFY_CLIENT_ID = '2aec792e65d84235896d25794fd2930d')
+Sys.setenv(SPOTIFY_CLIENT_SECRET = 'c3a5a598623e445b8eeb44876ba2d9e8')
 
 access_token <- get_spotify_access_token()
 
 access_token
+```
 
-#buscamos al artista
+Buscamos al artista dentro de Spotify
 
+```{r}
 kidpudu <- search_spotify("Kid Voodoo", type = "artist")
+
 kidpudu$id
 
 artist_id <- "10VBp06W8NIgMW4JruLCC4"
-#Obtenemos las canciones del artista más populares
+```
+
+Obtenemos las canciones más populares del artista:
+
+```{r}
 top_tracks <- get_artist_top_tracks(artist_id)
+
 head(top_tracks)
+```
 
-df_kidpudu <- top_tracks |> 
-select(explicit, name, popularity)
+```{r}
+df_kidpudu <- top_tracks |>
+  select(explicit, name, popularity)
+```
 
+Cargamos la imagen que utilizaremos en el fondo:
+
+```{r}
+library(jpeg)
+library(grid)
+
+img <- readJPEG("imagen de kidd.jpg")
+
+g <- rasterGrob(img, width = unit(1,"npc"), height = unit(1,"npc"))
+```
+
+Gráfico:
+
+```{r}
 df_kidpudu |> 
   ggplot(aes(x = fct_reorder(name, popularity), y = popularity, fill = explicit)) +
   annotation_custom(g, xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf) +
@@ -52,7 +90,12 @@ df_kidpudu |>
     legend.text = element_text(family = "Segoe UI", size = 10, color = "white"),
     legend.position = "bottom",
     plot.background = element_rect(fill = "#202020", color = NA)
-  ))
+  )
+```
 
-img <- readJPEG("imagen de kidd.jpg")
-g <- rasterGrob(img, width = unit(1,"npc"), height = unit(1,"npc"))
+
+
+
+
+
+
